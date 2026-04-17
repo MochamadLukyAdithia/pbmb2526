@@ -33,6 +33,8 @@ class MyHomePage extends StatefulWidget {
 
 class _MyHomePageState extends State<MyHomePage> {
   final TextEditingController _usernameController = TextEditingController();
+  bool _showPassword = true;
+  bool _checkBox = false;
 
   @override
   Widget build(BuildContext context) {
@@ -68,19 +70,63 @@ class _MyHomePageState extends State<MyHomePage> {
                 controller: _usernameController,
                 decoration: InputDecoration(hintText: "Username"),
               ),
-              TextField(decoration: InputDecoration(hintText: "Password")),
+              TextField(
+                decoration: InputDecoration(
+                  hintText: "Password",
+                  suffixIcon: IconButton(
+                    onPressed: () {
+                      print("Button ditekan");
+                      setState(() {
+                        _showPassword = !_showPassword;
+                      });
+                    },
+                    icon: _showPassword? Icon(Icons.visibility) : Icon(Icons.visibility_off),
+                  ),
+                ),
+                obscureText: _showPassword,
+                obscuringCharacter: "*",
+              ),
+              Row(
+                children: [
+                  Checkbox(value: _checkBox, 
+                  onChanged: (bool? value) {
+                    setState(() {
+                      _checkBox = !_checkBox;
+                    });
+                  }),
+                  Text("Ingat saya")
+                ],
+              ),              
               Row(
                 children: [
                   Expanded(
                     child: FilledButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                HomeScreen(username: _usernameController.text),
-                          ),
+                      onPressed: () async {
+                        showDialog(context: context, builder: (context) {
+                          return AlertDialog(
+                            content: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.check_circle, color: Colors.green, size: 80,),
+                                SizedBox(height: 16,),
+                                Text("Login Berhasil !!!")
+                              ],
+                            ),
+                          );
+                        });
+// Kasih Jeda 2 Detik
+                        await Future.delayed(Duration(seconds: 2));
+// Cek 
+                        if(context.mounted){
+                          Navigator.pop(context);
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  HomeScreen(username: _usernameController.text),
+                            ),
                         );
+                        }
                       },
                       style: ButtonStyle(
                         backgroundColor: WidgetStateColor.resolveWith(
